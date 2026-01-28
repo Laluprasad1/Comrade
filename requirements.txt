@@ -26,8 +26,6 @@ yaspin
 
 opencv-python
 
-pyaudio
-
 scipy
 
 wmi
@@ -35,3 +33,7 @@ wmi
 comtypes
 
 pycaw
+
+# Audio playback/tts helpers
+pydub
+pyttsx3

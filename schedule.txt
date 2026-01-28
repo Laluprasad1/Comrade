@@ -1,1 +1,2 @@
-12:31AM = Sir tis is Your sleep time
+12:31AM = Sir this is Your sleep time
+04:52AM = Sir, this is your take medicine time

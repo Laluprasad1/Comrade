@@ -1,9 +1,14 @@
-import pyaudio
 import struct
 import math
+import numpy as np
+
+try:
+    import sounddevice as sd
+except ImportError:
+    sd = None
 
 INITIAL_TAP_THRESHOLD = 0.7222
-FORMAT = pyaudio.paInt16
+FORMAT = 16  # 16-bit PCM
 SHORT_NORMALIZE = (1.0 / 32768.0)
 CHANNELS = 3
 RATE = 44100

@@ -1,77 +1,91 @@
 import numpy as np
-import pyaudio
 import time
 from scipy import signal 
 from TextToSpeech.Fast_DF_TTS import speak
+
+try:
+    import sounddevice as sd
+except ImportError:
+    sd = None
 
 def play_tone(frequency, duration=2, volume=0.5, sample_rate=44100):
     """
     Plays a single tone of a specific frequency through the speaker.
     """
-    # Generate samples for the sine wave
-    t = np.linspace(0, duration, int(sample_rate * duration), False)
-    tone = np.sin(frequency * t * 2 * np.pi)
+    if sd is None:
+        speak("Sounddevice is not installed. Speaker check is not available.")
+        return None
+    
+    try:
+        # Generate samples for the sine wave
+        t = np.linspace(0, duration, int(sample_rate * duration), False)
+        tone = np.sin(frequency * t * 2 * np.pi)
 
-    # Ensure the tone is in the correct format
-    audio_data = (tone * volume * 32767).astype(np.int16)
+        # Ensure the tone is in the correct format
+        audio_data = (tone * volume * 0.8).astype(np.float32)
 
-    # Initialize PyAudio
-    p = pyaudio.PyAudio()
-
-    # Open stream
-    stream = p.open(format=pyaudio.paInt16,
-                    channels=1,
-                    rate=sample_rate,
-                    output=True)
-
-    # Play the tone
-    stream.write(audio_data.tobytes())
-
-    # Stop the stream
-    stream.stop_stream()
-    stream.close()
-    p.terminate()
+        # Play the tone
+        sd.play(audio_data, samplerate=sample_rate)
+        sd.wait()
+    except Exception as e:
+        print(f"Error playing tone: {e}")
+        return None
 
 def play_sweep(duration=5, volume=0.5, sample_rate=44100, start_freq=20, end_freq=20000):
     """
     Plays a frequency sweep from start_freq to end_freq through the speaker.
-    Useful for testing the full frequency range of the speaker.
     """
-    t = np.linspace(0, duration, int(sample_rate * duration), False)
-    sweep = signal.chirp(t, start_freq, t[-1], end_freq, method='logarithmic')
+    if sd is None:
+        speak("Sounddevice is not installed. Speaker check is not available.")
+        return None
+    
+    try:
+        t = np.linspace(0, duration, int(sample_rate * duration), False)
+        sweep = signal.chirp(t, start_freq, t[-1], end_freq, method='logarithmic')
 
-    # Ensure the sweep is in the correct format
-    audio_data = (sweep * volume * 32767).astype(np.int16)
+        # Ensure the sweep is in the correct format
+        audio_data = (sweep * volume * 0.8).astype(np.float32)
 
-    # Initialize PyAudio
-    p = pyaudio.PyAudio()
-
-    # Open stream
-    stream = p.open(format=pyaudio.paInt16,
-                    channels=1,
-                    rate=sample_rate,
-                    output=True)
-
-    # Play the sweep
-    stream.write(audio_data.tobytes())
-
-    # Stop the stream
-    stream.stop_stream()
-    stream.close()
-    p.terminate()
+        # Play the sweep
+        sd.play(audio_data, samplerate=sample_rate)
+        sd.wait()
+    except Exception as e:
+        print(f"Error playing sweep: {e}")
+        return None
 
 def speaker_health_test():
     """
-    This function plays different tones and sweeps to test the speaker's health.
-    It returns a speaker health percentage based on the tone coverage.
+    This function plays different tones to test the speaker's health.
     """
-    speak("Playing test tones...")
-    health_score = 0
-
-    # Test low-frequency tones (below 500 Hz)
-    speak("Playing 100 Hz tone...")
-    play_tone(100, duration=2)
-    time.sleep(1)
+    if sd is None:
+        speak("Sounddevice is not installed. Speaker health check will be skipped.")
+        return None
+    
+    try:
+        speak("Playing test tones...")
+        
+        # Test low-frequency tones (below 500 Hz)
+        speak("Playing 100 Hz tone...")
+        play_tone(100, duration=1)
+        time.sleep(0.5)
+        
+        # Test mid-frequency tones (500 Hz - 2000 Hz)
+        speak("Playing 1000 Hz tone...")
+        play_tone(1000, duration=1)
+        time.sleep(0.5)
+        
+        # Test high-frequency tones (above 2000 Hz)
+        speak("Playing 5000 Hz tone...")
+        play_tone(5000, duration=1)
+        time.sleep(0.5)
+        
+        speak("Speaker health check complete.")
+        return True
+    except Exception as e:
+        error_msg = f"Error during speaker health test: {str(e)}"
+        print(error_msg)
+        speak(error_msg)
+        return False
     health_score += 25  # Assuming low-frequency played fine
 
     # Test mid-frequency tones (500 Hz to 5000 Hz)

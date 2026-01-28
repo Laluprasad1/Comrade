@@ -1,4 +1,5 @@
 websites = {
+    "google": "www.google.com",
     "youtube": "www.youtube.com",
     "facebook": "www.facebook.com",
     "github": "www.github.com",

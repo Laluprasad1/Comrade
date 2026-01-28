@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+input.txt
+chat_hystory.txt
+conv_history.txt
+history.txt
+log.txt
+speech_output.txt
+captured_image.png
+chromedriver.exe
+Matthew.mp3
+PyWhatKit_DB.txt
+
+# Large files
+*.gif
