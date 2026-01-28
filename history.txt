@@ -78,12 +78,12 @@ print("The essay is about...")
 ```
 
 
-Current system : Windows 10/11
-Python version : 3.14.2
+Current system : Windows
+Python version : 3.11.4
 
-Current directory : C:\Users\Lalu prasad Aroori\OneDrive\Desktop\Just-A-Rather-Very-Intelligent-System
-Current Datetime : 2026-01-28
+Current directory : C:\Users\chatu\OneDrive\Desktop\Jarvis
+Current Datetime : 2024-07-27 02:57:06.463246
 
 
 User : hello
-LLM : At your service, sir! How may I assist you today?
+LLM :Hello! How can I assist you today?

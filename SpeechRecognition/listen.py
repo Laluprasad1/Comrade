@@ -13,9 +13,6 @@ website = "https://allorizenproject1.netlify.app/"
 # Use os.path.join for cross-platform compatibility
 Recog_File = os.path.join(os.getcwd(), "input.txt")
 
-# Pause/Resume flag
-listen_paused = False
-
 def _build_options(headless: bool = True) -> Options:
     """Build Chrome options with speech recognition support.
     
@@ -130,13 +127,6 @@ def listen(max_iterations: int = None):
         iteration_count = 0
         
         while True:
-            # Check if paused - if so, stop listening temporarily
-            if listen_paused:
-                print("⏸ Listening paused")
-                # Keep checking pause status without processing audio
-                time.sleep(0.5)
-                continue
-            
             # Check max iterations
             if max_iterations is not None:
                 iteration_count += 1
@@ -162,8 +152,8 @@ def listen(max_iterations: int = None):
             elif "Listening..." in start_button.text:
                 is_second_click = True
             
-            # Write to file if text changed (only if not paused)
-            if current_text != output_text and current_text and not listen_paused:
+            # Write to file if text changed
+            if current_text != output_text and current_text:
                 output_text = current_text
                 try:
                     with open(Recog_File, "w", encoding="utf-8") as file:

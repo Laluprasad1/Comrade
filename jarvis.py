@@ -18,10 +18,6 @@ gif_path = f'{getcwd()}\\cbe227_fb70e39e9dd94e30bbe30c48b2367dd8~mv2.gif'
 ran_online_dlg = random.choice(online_dlg)
 ran_offline_dlg = random.choice(offline_dlg)
 
-# ===== ESC KEY PAUSE/RESUME FUNCTIONALITY =====
-esc_pause_state = False
-esc_lock = threading.Lock()
-
 # ===== STARTUP GREETINGS =====
 STARTUP_GREETINGS = {
     "morning": [
@@ -63,56 +59,6 @@ def get_startup_greeting():
     time_period = get_time_period()
     greetings = STARTUP_GREETINGS.get(time_period, STARTUP_GREETINGS["afternoon"])
     return random.choice(greetings)
-
-
-def listen_for_esc_key():
-    """Listen for ESC key press to toggle pause/resume.
-    
-    ESC Press 1: Pauses Jarvis (stops listening and processing)
-    ESC Press 2: Resumes Jarvis (starts listening and processing)
-    """
-    global esc_pause_state
-    
-    try:
-        from pynput import keyboard
-        
-        def on_press(key):
-            global esc_pause_state
-            try:
-                # Check if ESC key is pressed
-                if key == keyboard.Key.esc:
-                    with esc_lock:
-                        esc_pause_state = not esc_pause_state  # Toggle state
-                        
-                        if esc_pause_state:
-                            # Paused
-                            print("\n⏸ [ESC] JARVIS PAUSED - Listening disabled")
-                            print("   Press ESC again to resume\n")
-                            try:
-                                speak("JARVIS paused. Press escape again to resume.")
-                            except:
-                                pass
-                        else:
-                            # Resumed
-                            print("\n▶ [ESC] JARVIS RESUMED - Listening enabled")
-                            print("   Ready to hear commands\n")
-                            try:
-                                speak("JARVIS resumed. Ready to assist.")
-                            except:
-                                pass
-            except AttributeError:
-                pass  # Handle special keys
-        
-        # Start listening for key press
-        with keyboard.Listener(on_press=on_press) as listener:
-            listener.join()
-            
-    except ImportError:
-        print("⚠ pynput not installed. ESC key functionality disabled.")
-        print("  Install with: pip install pynput")
-    except Exception as e:
-        print(f"⚠ ESC key listener error: {e}")
-
 
 
 def show_startup_gif():
@@ -180,10 +126,6 @@ def main():
     gif_thread = threading.Thread(target=show_startup_gif, daemon=True)
     gif_thread.start()
     
-    # Start ESC key listener in background
-    esc_thread = threading.Thread(target=listen_for_esc_key, daemon=True)
-    esc_thread.start()
-    
     if is_Online():
         # Get startup greeting based on time of day
         startup_greeting = get_startup_greeting()
@@ -206,5 +148,4 @@ def main():
     else:
         Alert(ran_offline_dlg)
 
-if __name__ == "__main__":
-    main()
+main()

@@ -38,7 +38,7 @@ try:
         update_file=True,
         proxies={},
         history_offset=10250,
-        act="CRITICAL: You are JARVIS. Maximum 15 words per response. For greetings, use 2-3 words: 'Hello!' or 'Hi there!'. NEVER say 'I'm not sure', 'Can you rephrase', or 'I don't understand'. If you don't know, say NOTHING or respond with relevant info. Be conversational and brief.",
+        act="CRITICAL: Maximum 15 words per response. Greetings get 2-3 words ONLY: 'Hello!' or 'Hi there!'. NO explanations. Be conversational and brief.",
     )
     print(f"LLM initialized successfully. History: {CHAT_HISTORY_PATH}")
 except Exception as e:
@@ -74,30 +74,14 @@ def Main_Brain(text, retry_count=2):
                     update_file=True,
                     proxies={},
                     history_offset=10250,
-                    act="CRITICAL: You are JARVIS. Maximum 15 words per response. For greetings, use 2-3 words: 'Hello!' or 'Hi there!'. NEVER say 'I'm not sure', 'Can you rephrase', or 'I don't understand'. If you don't know, say NOTHING or respond with relevant info. Be conversational and brief.",
+                    act="CRITICAL: Maximum 15 words per response. Greetings get 2-3 words ONLY: 'Hello!' or 'Hi there!'. NO explanations. Be conversational and brief.",
                 )
             
             # Get response from LLM
             response = ai.chat(text)
             
-            # Filter out unwanted responses
-            if response and response.strip():
-                lower_response = response.lower()
-                # Block annoying phrases
-                blocked_phrases = [
-                    "not sure what you meant",
-                    "can you rephrase",
-                    "i don't understand",
-                    "could you clarify",
-                    "what do you mean"
-                ]
-                
-                # If response contains blocked phrase, return empty
-                if any(phrase in lower_response for phrase in blocked_phrases):
-                    return ""
-            
             if not response or not response.strip():
-                return ""
+                return "I didn't catch that."
             
             # Aggressive truncate: max 80 chars (~15 words)
             if len(response) > 80:
